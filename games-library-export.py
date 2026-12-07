@@ -14,6 +14,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+DEFAULT_OUTPUT = Path(__file__).resolve().parent
+
 LIBRARIES = {
     "gog": ("GOG", "gog_library.json"),
     "epic": ("Epic Games", "legendary_library.json"),
@@ -24,8 +26,11 @@ def find_config():
     home = Path.home()
     native = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "heroic"
     flatpak = home / ".var/app/com.heroicgameslauncher.hgl/config/heroic"
+    roots = (native, flatpak)
+    if sys.platform == "win32":
+        roots = (Path(os.environ.get("APPDATA") or home / "AppData/Roaming") / "heroic",)
     candidates = [
-        directory for directory in (native, flatpak)
+        directory for directory in roots
         if any((directory / "store_cache" / filename).is_file()
                for _, filename in LIBRARIES.values())
     ]
@@ -34,7 +39,7 @@ def find_config():
         raise ValueError(f"Found two Heroic profiles: {paths}. Pick one with --config-dir.")
     if not candidates:
         raise ValueError(
-            f"No Heroic library caches found in {native} or {flatpak}. "
+            f"No Heroic library caches found in {', '.join(map(str, roots))}. "
             "Refresh your library in Heroic or use --config-dir."
         )
     return candidates[0]
@@ -141,9 +146,11 @@ def export_games(stores, separate, output, steam_id=None, config=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--separate", action="store_true", help="Write one CSV per store")
+    layout = parser.add_mutually_exclusive_group()
+    layout.add_argument("--separate", action="store_true", default=True, help="Write one CSV per store (default)")
+    layout.add_argument("--combined", action="store_false", dest="separate", help="Write one combined CSV")
     parser.add_argument("--store", choices=("gog", "epic", "steam", "both"), default="both")
-    parser.add_argument("--output-dir", type=Path, default=Path("."))
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--config-dir", type=Path, help="Heroic configuration directory")
     parser.add_argument("--steam-id", help="Fetch games for a 17-digit SteamID64")
     args = parser.parse_args()
@@ -170,6 +177,19 @@ def find_steam_id():
     data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
     roots = (home / ".steam/steam", data / "Steam",
              home / ".var/app/com.valvesoftware.Steam/.local/share/Steam")
+    if sys.platform == "win32":
+        import winreg
+
+        program_files = os.environ.get("ProgramFiles(x86)") or os.environ.get("ProgramFiles")
+        roots = (Path(program_files) / "Steam",) if program_files else ()
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+                steam_path, _ = winreg.QueryValueEx(key, "SteamPath")
+            if steam_path:
+                roots = (Path(steam_path),)
+        except OSError:
+            pass
+
     accounts, recent = set(), set()
     for root in roots:
         try:
@@ -270,11 +290,10 @@ def run_tui():
                 input("Press Enter to return to the menu.")
                 continue
 
-        separate = len(checked) > 1 and input("Separate CSV files? [y/N] ").strip().lower() in ("y", "yes")
-        output = Path(input("Output folder [~/game-exports]: ").strip() or "~/game-exports")
+        combine = len(checked) > 1 and input("Combine stores into one CSV? [y/N] ").strip().lower() in ("y", "yes")
         stores = [store for store, _ in STORE_CHOICES if store in checked]
         try:
-            export_games(stores, separate, output, steam_id)
+            export_games(stores, not combine, DEFAULT_OUTPUT, steam_id)
         except (OSError, ValueError) as error:
             print(f"Export failed: {error}")
         input("Press Enter to return to the menu.")
@@ -284,6 +303,10 @@ if __name__ == "__main__":
     if len(sys.argv) == 1 and sys.stdin.isatty() and sys.stdout.isatty():
         try:
             run_tui()
+        except ImportError as error:
+            if sys.platform != "win32" or error.name not in ("curses", "_curses"):
+                raise
+            sys.exit("Install terminal menu support with: py -m pip install windows-curses")
         except (KeyboardInterrupt, EOFError):
             pass
     else:
