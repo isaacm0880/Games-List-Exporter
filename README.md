@@ -58,7 +58,7 @@ The userscript uses your browser session and needs no Steam API key.
 ### EA Help
 
 1. [Install EA Help Games CSV Export](https://raw.githubusercontent.com/isaacm0880/Games-List-Exporter/main/userscripts/ea-games-export.user.js).
-2. On any EA Help page, select **Open EA Help games page** in the userscript manager menu, or go directly to [EA Help Games](https://help.ea.com/en/games/). Sign in and open **Help by Game** so **Your Games** is visible.
+2. On EA.com or EA Help, select **Open EA Help games page** in the userscript manager menu, or go directly to [EA Help Games](https://help.ea.com/en/games/). Sign in and open **Help by Game** so **Your Games** is visible.
 3. In the userscript manager menu, choose **Export EA games** to download `ea-games.csv`.
 
 The EA script exports the titles shown under **Your Games**. EA Help may display fewer titles than the EA app library, and any display limit is unverified.
