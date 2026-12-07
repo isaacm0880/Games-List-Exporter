@@ -10,6 +10,8 @@ Use the arrow keys and **Space** to check or uncheck each store. Select **Export
 
 ## Steam
 
+Select **Find my SteamID64** to display the ID from your local Steam sign-in. Native and Flatpak Steam installations are supported. When exporting, press **Enter** to use the detected ID or enter another one.
+
 Select **Open Steam API key page** in the menu to open the Steam registration page in your browser. The export asks for your 17-digit SteamID64 and then your Steam Web API key. Both prompts hide what you type. Steam must make your Game Details accessible to the API. Keep your API key private.
 
 ## Command line

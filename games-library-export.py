@@ -165,6 +165,28 @@ API_KEY_URL = "https://steamcommunity.com/dev/apikey"
 STORE_CHOICES = (("steam", "Steam"), ("gog", "GOG"), ("epic", "Epic Games"))
 
 
+def find_steam_id():
+    home = Path.home()
+    data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
+    roots = (home / ".steam/steam", data / "Steam",
+             home / ".var/app/com.valvesoftware.Steam/.local/share/Steam")
+    accounts, recent = set(), set()
+    for root in roots:
+        try:
+            logins = (root / "config/loginusers.vdf").read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError):
+            continue
+        for steam_id, fields in re.findall(r'"([0-9]{17})"\s*\{([^{}]*)\}', logins):
+            accounts.add(steam_id)
+            if re.search(r'"MostRecent"\s+"1"', fields, re.IGNORECASE):
+                recent.add(steam_id)
+    if len(recent) == 1:
+        return next(iter(recent))
+    if len(accounts) == 1:
+        return next(iter(accounts))
+    return None
+
+
 def choose(screen, checked):
     import curses
 
@@ -173,7 +195,7 @@ def choose(screen, checked):
     while True:
         options = [f"[{'x' if store in checked else ' '}] {label}"
                    for store, label in STORE_CHOICES]
-        options.extend(("[ Export selected stores ]", "[ Open Steam API key page ]", "[ Quit ]"))
+        options.extend(("[ Export selected stores ]", "[ Open Steam API key page ]", "[ Find my SteamID64 ]", "[ Quit ]"))
         screen.erase()
         height, width = screen.getmaxyx()
         lines = ["Games List Exporter", "Arrows to move, Space to check, Enter to activate", ""]
@@ -201,6 +223,8 @@ def choose(screen, checked):
                 message = "Select at least one store."
             elif selected == 4:
                 return "browser"
+            elif selected == 5:
+                return "steam-id"
             else:
                 return "quit"
 
@@ -213,6 +237,14 @@ def run_tui():
         action = curses.wrapper(choose, checked)
         if action == "quit":
             return
+        if action == "steam-id":
+            steam_id = find_steam_id()
+            if steam_id:
+                print(f"SteamID64: {steam_id}")
+            else:
+                print("Could not identify one local Steam account. Sign in to the Steam desktop app or enter your SteamID64 manually.")
+            input("Press Enter to return to the menu.")
+            continue
         if action == "browser":
             if not webbrowser.open(API_KEY_URL, new=2):
                 print(f"Open this page in your browser: {API_KEY_URL}")
@@ -222,7 +254,10 @@ def run_tui():
         steam_id = None
         if "steam" in checked:
             # Hide this input as well in case someone pastes the key into it.
-            steam_id = getpass.getpass("17-digit SteamID64 (input hidden, Enter to cancel): ").strip()
+            detected = find_steam_id()
+            prompt = (f"SteamID64 [{detected}] (Enter to use, or type another): " if detected
+                      else "17-digit SteamID64 (input hidden, Enter to cancel): ")
+            steam_id = getpass.getpass(prompt).strip() or detected
             if not steam_id:
                 continue
             if not re.fullmatch(r"[0-9]{17}", steam_id):
