@@ -198,12 +198,17 @@ def choose(screen, checked):
         options.extend(("[ Export selected stores ]", "[ Open Steam API key page ]", "[ Find my SteamID64 ]", "[ Quit ]"))
         screen.erase()
         height, width = screen.getmaxyx()
-        lines = ["Games List Exporter", "Arrows to move, Space to check, Enter to activate", ""]
-        lines.extend(options)
-        lines.append(message)
-        for index, line in enumerate(lines[:height - 1]):
-            style = curses.A_REVERSE if index == selected + 3 else curses.A_NORMAL
-            screen.addnstr(index, 0, line, max(0, width - 1), style)
+        header = ["Games List Exporter", "Arrows to move, Space to check, Enter to activate"]
+        header = header[:max(0, min(len(header), height - 3))]
+        visible_rows = max(0, height - len(header) - 1)
+        first = max(0, selected - visible_rows + 1)
+        for index, line in enumerate(header):
+            screen.addnstr(index, 0, line, max(0, width - 1))
+        for index, label in enumerate(options[first:first + visible_rows], start=first):
+            style = curses.A_REVERSE if index == selected else curses.A_NORMAL
+            screen.addnstr(len(header) + index - first, 0, label, max(0, width - 1), style)
+        if message:
+            screen.addnstr(height - 1, 0, message, max(0, width - 1))
         screen.refresh()
         key = screen.getch()
         if key == curses.KEY_UP:
