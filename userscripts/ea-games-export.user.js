@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         EA Help Games CSV Export
 // @namespace    local.ea-games-export
-// @version      1.0.0
+// @version      1.1.0
 // @description  Export the Your Games section on EA Help to CSV.
-// @match        https://help.ea.com/en/*
+// @match        https://help.ea.com/*
 // @grant        GM_registerMenuCommand
 // @run-at       document-idle
 // ==/UserScript==
@@ -21,6 +21,10 @@
         const safe = /^[=+@-]/.test(value) ? "'" + value : value;
         return '"' + safe.replaceAll('"', '""') + '"';
     }
+
+    GM_registerMenuCommand('Open EA Help games page', () => {
+        location.assign('https://help.ea.com/en/games/');
+    });
 
     GM_registerMenuCommand('Export EA games', () => {
         const labels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"],p,span,div')]
