@@ -169,6 +169,7 @@ def main():
 
 
 API_KEY_URL = "https://steamcommunity.com/dev/apikey"
+EA_HELP_URL = "https://help.ea.com/en/games/"
 STORE_CHOICES = (("steam", "Steam"), ("gog", "GOG"), ("epic", "Epic Games"))
 
 
@@ -215,7 +216,13 @@ def choose(screen, checked):
     while True:
         options = [f"[{'x' if store in checked else ' '}] {label}"
                    for store, label in STORE_CHOICES]
-        options.extend(("[ Export selected stores ]", "[ Open Steam API key page ]", "[ Find my SteamID64 ]", "[ Quit ]"))
+        options.extend((
+            "[ Export selected stores ]",
+            "[ Open Steam API key page ]",
+            "[ Find my SteamID64 ]",
+            "[ Open EA Help games page ]",
+            "[ Quit ]",
+        ))
         screen.erase()
         height, width = screen.getmaxyx()
         header = ["Games List Exporter", "Arrows to move, Space to check, Enter to activate"]
@@ -250,6 +257,8 @@ def choose(screen, checked):
                 return "browser"
             elif selected == 5:
                 return "steam-id"
+            elif selected == 6:
+                return "ea-help"
             else:
                 return "quit"
 
@@ -270,9 +279,10 @@ def run_tui():
                 print("Could not identify one local Steam account. Sign in to the Steam desktop app or enter your SteamID64 manually.")
             input("Press Enter to return to the menu.")
             continue
-        if action == "browser":
-            if not webbrowser.open(API_KEY_URL, new=2):
-                print(f"Open this page in your browser: {API_KEY_URL}")
+        if action in ("browser", "ea-help"):
+            url = EA_HELP_URL if action == "ea-help" else API_KEY_URL
+            if not webbrowser.open(url, new=2):
+                print(f"Open this page in your browser: {url}")
                 input("Press Enter to return to the menu.")
             continue
 
