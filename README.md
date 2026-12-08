@@ -5,7 +5,7 @@ Export game lists to CSV using a Python terminal app or a browser userscript.
 | Method | Stores | Where to run it |
 | --- | --- | --- |
 | Python exporter | Steam, GOG, Epic Games | Terminal on Linux or Windows |
-| Browser userscripts | Steam, EA Help | Violentmonkey or a compatible userscript manager |
+| Browser userscripts | Steam, EA Help, Rockstar | Violentmonkey or a compatible userscript manager |
 
 ## Python exporter
 
@@ -62,3 +62,11 @@ The userscript uses your browser session and needs no Steam API key.
 3. In the userscript manager menu, choose **Export EA games** to download `ea-games.csv`.
 
 The EA script exports the titles shown under **Your Games**. EA Help may display fewer titles than the EA app library, and any display limit is unverified.
+
+### Rockstar
+
+1. [Install Rockstar Games CSV Export](https://raw.githubusercontent.com/isaacm0880/Games-List-Exporter/main/userscripts/rockstar-games-export.user.js).
+2. Sign in to Rockstar and open the **Games** tab on your profile.
+3. In the userscript manager menu, choose **Export Rockstar games** to download `rockstar-games.csv`.
+
+The CSV uses the readable cards with **Last Played** entries under **Your Games**. It may miss titles that do not appear on your profile.
