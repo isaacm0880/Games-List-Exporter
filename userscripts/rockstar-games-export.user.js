@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Rockstar Games CSV Export
 // @namespace    local.rockstar-games-export
-// @version      1.1.0
+// @version      1.1.1
 // @description  Export the games shown on a Rockstar profile to CSV.
 // @match        https://socialclub.rockstargames.com/*
 // @match        https://www.rockstargames.com/*
@@ -70,19 +70,33 @@
         return null;
     }
 
+    function profileGamesUrl(url) {
+        const allowedHosts = ['socialclub.rockstargames.com', 'www.rockstargames.com'];
+        const profile = url.pathname.match(/^\/member\/([^/]+)(?:\/|$)/i);
+        if (url.protocol !== 'https:' || !allowedHosts.includes(url.host) || !profile) return '';
+        return url.origin + '/member/' + profile[1] + '/games';
+    }
+
     GM_registerMenuCommand('Open Rockstar Games page', () => {
-        const profile = location.pathname.match(/^\/member\/([^/]+)(?:\/|$)/i);
-        let username = profile?.[1];
-        if (!username) {
-            username = prompt('Enter your Rockstar Games nickname:')?.trim();
-            if (!username) return;
-            if (username === '.' || username === '..' || /[\s/\\?#]/.test(username)) {
-                alert('Enter your Rockstar Games nickname without spaces or a URL.');
-                return;
+        let destination = profileGamesUrl(new URL(location.href));
+        if (!destination) {
+            const input = prompt('Paste your Rockstar profile link or enter your Rockstar nickname (shown on your profile):')?.trim();
+            if (!input) return;
+            if (/^[a-z0-9_.-]+$/i.test(input) && input !== '.' && input !== '..') {
+                destination = 'https://socialclub.rockstargames.com/member/' + input + '/games';
+            } else {
+                try {
+                    destination = profileGamesUrl(new URL(input));
+                } catch {
+                    destination = '';
+                }
             }
-            username = encodeURIComponent(username);
         }
-        location.assign('https://socialclub.rockstargames.com/member/' + username + '/games');
+        if (!destination) {
+            alert('Enter a Rockstar nickname or an HTTPS Rockstar profile link containing /member/.');
+            return;
+        }
+        location.assign(destination);
     });
 
     GM_registerMenuCommand('Export Rockstar games', () => {
