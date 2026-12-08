@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Rockstar Games CSV Export
 // @namespace    local.rockstar-games-export
-// @version      1.0.1
+// @version      1.1.0
 // @description  Export the games shown on a Rockstar profile to CSV.
 // @match        https://socialclub.rockstargames.com/*
 // @match        https://www.rockstargames.com/*
@@ -69,6 +69,21 @@
         }
         return null;
     }
+
+    GM_registerMenuCommand('Open Rockstar Games page', () => {
+        const profile = location.pathname.match(/^\/member\/([^/]+)(?:\/|$)/i);
+        let username = profile?.[1];
+        if (!username) {
+            username = prompt('Enter your Rockstar Games nickname:')?.trim();
+            if (!username) return;
+            if (username === '.' || username === '..' || /[\s/\\?#]/.test(username)) {
+                alert('Enter your Rockstar Games nickname without spaces or a URL.');
+                return;
+            }
+            username = encodeURIComponent(username);
+        }
+        location.assign('https://socialclub.rockstargames.com/member/' + username + '/games');
+    });
 
     GM_registerMenuCommand('Export Rockstar games', () => {
         if (!/^\/member\/[^/]+\/games\/?$/i.test(location.pathname)) {

@@ -66,7 +66,7 @@ The EA script exports the titles shown under **Your Games**. EA Help may display
 ### Rockstar
 
 1. [Install Rockstar Games CSV Export](https://raw.githubusercontent.com/isaacm0880/Games-List-Exporter/main/userscripts/rockstar-games-export.user.js).
-2. Sign in to Rockstar and open the **Games** tab on your profile.
+2. Sign in on Rockstar or Social Club and choose **Open Rockstar Games page** in the userscript manager menu. It opens the Games tab for the profile you’re viewing, or asks for your Rockstar nickname if you’re elsewhere on the site.
 3. In the userscript manager menu, choose **Export Rockstar games** to download `rockstar-games.csv`.
 
 The CSV uses the readable cards with **Last Played** entries under **Your Games**. It may miss titles that do not appear on your profile.
