@@ -5,7 +5,7 @@ Export game lists to CSV using a Python terminal app or a browser userscript.
 | Method | Stores | Where to run it |
 | --- | --- | --- |
 | Python exporter | Steam, GOG, Epic Games | Terminal on Linux or Windows |
-| Browser userscripts | Steam, EA Help, Rockstar | Violentmonkey or a compatible userscript manager |
+| Browser userscripts | Steam, EA Help, Rockstar, Ubisoft | Violentmonkey or a compatible userscript manager |
 
 ## Python exporter
 
@@ -70,3 +70,11 @@ The EA script exports the titles shown under **Your Games**. EA Help may display
 3. In the userscript manager menu, choose **Export Rockstar games** to download `rockstar-games.csv`.
 
 The CSV uses the readable cards with **Last Played** entries under **Your Games**. It may miss titles that do not appear on your profile.
+
+### Ubisoft
+
+1. [Install Ubisoft Games CSV Export](https://raw.githubusercontent.com/isaacm0880/Games-List-Exporter/main/userscripts/ubisoft-games-export.user.js).
+2. On Ubisoft’s website, choose **Open Ubisoft Games Activity page** in the userscript manager menu and sign in.
+3. On the English Games Activity page, choose **Export Ubisoft games**. The script expands **See more** and downloads `ubisoft-games.csv`.
+
+The export covers the Games Activity entries Ubisoft displays. Each row includes the title, platform, played time and last-played text. Games on multiple platforms get separate rows.
