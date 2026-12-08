@@ -8,6 +8,7 @@ import re
 
 
 STORES = ("steam", "epic", "gog", "ea", "ubisoft", "rockstar")
+URL_HEADERS = {"Steam URL", "EA Help URL", "Rockstar URL", "URL"}
 STEAM_EXPORT = re.compile(r"steam-games(?:\s*\(\d+\))?\.csv", re.IGNORECASE)
 
 
@@ -39,6 +40,12 @@ def read_export(path):
         header.insert(1, "Store")
         for row in rows:
             row["Store"] = "Steam"
+    if URL_HEADERS.intersection(header):
+        url_columns = [name for name in header if name in URL_HEADERS]
+        header = list(dict.fromkeys("URL" if name in URL_HEADERS else name for name in header))
+        for row in rows:
+            urls = (row.pop(name) for name in url_columns)
+            row["URL"] = "\n".join(dict.fromkeys(url for url in urls if url.strip()))
     return header, rows
 
 

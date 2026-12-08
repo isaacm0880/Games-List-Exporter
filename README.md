@@ -89,7 +89,7 @@ Run [`merge-game-exports.py`](merge-game-exports.py) from the folder containing 
 python3 /path/to/merge-game-exports.py
 ```
 
-This creates `merged-games.csv` with one shared header and a blank row between files. Columns are matched by name. A field missing from the original export is left blank, and the Steam browser export gets `Steam` in the Store column. If both Steam exports are in the folder, both are included. You can select particular files and their order by passing them explicitly:
+This creates `merged-games.csv` with one shared header and a blank row between files. Columns are matched by name, with Steam, EA Help and Rockstar links combined into one `URL` column. A field missing from the original export is left blank, and the Steam browser export gets `Steam` in the Store column. If both Steam exports are in the folder, both are included. You can select particular files and their order by passing them explicitly:
 
 ```bash
 python3 /path/to/merge-game-exports.py steam-games.csv epic-games.csv ea-games.csv --output selected-games.csv
