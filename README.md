@@ -28,6 +28,8 @@ py .\games-library-export.py
 
 ### Steam
 
+**Prefer the [Steam browser userscript](#steam-browser-userscript)** if you want the list shown under **All Games** on your Steam profile. It may take longer because it scrolls through the page. The Python exporter uses Steam's faster `GetOwnedGames` API, which can return a narrower list. Family-shared copies are owned by the purchaser. The exporter requests played free games, but demos and some free titles may still differ between the two exports.
+
 Select **Find my SteamID64** to display the ID from your local Steam sign-in. The lookup supports native and Flatpak Steam on Linux and the Steam desktop client on Windows. When exporting, press **Enter** to use the detected ID or enter another one.
 
 Select **Open Steam API key page** in the menu to open the Steam registration page in your browser. The export asks for your 17-digit SteamID64 and then your Steam Web API key. Both prompts hide what you type. Steam must make your Game Details accessible to the API. Keep your API key private.
@@ -47,7 +49,7 @@ Use `--config-dir` if Heroic uses a custom directory or both native and Flatpak 
 
 Install a userscript manager such as Violentmonkey. Open one of the install links below and confirm the installation. If the browser displays the source, copy it into a new script in your userscript manager and save it. Browser exports use the browser's download settings.
 
-### Steam
+### Steam browser userscript
 
 1. [Install Steam Games CSV Export](https://raw.githubusercontent.com/isaacm0880/Games-List-Exporter/main/userscripts/steam-games-export.user.js).
 2. Sign in to Steam in your browser and open a Steam Store or Steam Community page.
