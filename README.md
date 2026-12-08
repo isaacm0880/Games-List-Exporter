@@ -80,3 +80,17 @@ The CSV uses the readable cards with **Last Played** entries under **Your Games*
 3. On the English Games Activity page, choose **Export Ubisoft games**. The script expands **See more** and downloads `ubisoft-games.csv`.
 
 The export covers the Games Activity entries Ubisoft displays. Each row includes the title, platform, played time and last-played text. Games on multiple platforms get separate rows.
+
+## Merge CSV exports
+
+Run [`merge-game-exports.py`](merge-game-exports.py) from the folder containing your exported CSVs:
+
+```bash
+python3 /path/to/merge-game-exports.py
+```
+
+This creates `merged-games.csv` with one shared header and a blank row between files. Columns are matched by name. A field missing from the original export is left blank, and the Steam browser export gets `Steam` in the Store column. If both Steam exports are in the folder, both are included. You can select particular files and their order by passing them explicitly:
+
+```bash
+python3 /path/to/merge-game-exports.py steam-games.csv epic-games.csv ea-games.csv --output selected-games.csv
+```
